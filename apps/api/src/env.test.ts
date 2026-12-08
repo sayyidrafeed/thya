@@ -16,7 +16,7 @@ const whatsappEnv = {
 // env.ts parses on import and exits on bad config, so each case boots it in its own process.
 function boot(extra: Record<string, string>, probe = "m.whatsapp ? 'on' : 'off'") {
   const run = Bun.spawnSync(
-    ["bun", "-e", `const m = await import("${import.meta.dir}/env.ts"); console.log(${probe});`],
+    ["bun", "-e", `const m = await import("./env.ts"); console.log(${probe});`],
     { cwd: import.meta.dir, env: { ...base, ...extra } },
   );
 
