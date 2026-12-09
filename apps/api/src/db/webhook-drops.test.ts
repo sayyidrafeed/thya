@@ -108,8 +108,8 @@ test("/health shows each reason's count since the webhook started", async () => 
 
 test("a process that never mounts the webhook (the worker) reports null, not zero drops", () => {
   const probe = `
-    const { healthRoute } = await import("${import.meta.dir}/../http/health.ts");
-    const { createDb } = await import("${import.meta.dir}/client.ts");
+    const { healthRoute } = await import("../http/health.ts");
+    const { createDb } = await import("./client.ts");
     const db = createDb("${NOWHERE}");
     const response = await healthRoute({ db, jobsStarted: true, whatsappConfigured: true }).handle(new Request("http://thya/health"));
     console.log(JSON.stringify((await response.json()).webhookDrops));
