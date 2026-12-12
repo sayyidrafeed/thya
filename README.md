@@ -2,7 +2,7 @@
 
 Thya is an AI business assistant that small Indonesian food and beverage owners talk to on WhatsApp. An owner asks "untung minggu ini berapa?" in everyday Indonesian and gets the answer with their own numbers, plus a one-line explanation of what the number means.
 
-Built for [.id DeveloperDay 2026](https://developerday.id) (PANDI, Road to APICTA). Landing page: https://thya.veterantech.id
+Built for [.id DeveloperDay 2026](https://developerday.id) (PANDI, Road to APICTA). Landing page: https://thya.sayyidrafee.com
 
 ## Status
 

@@ -1,49 +1,52 @@
 # Runbook VPS Thya
 
-Satu VPS menjalankan Dokploy, yang mengelola `apps/api`, Postgres, dan Traefik (HTTPS). Dokumen ini berisi cara masuk, apa saja yang sudah dipasang, operasi rutin, dan cara restore backup. Dokumen ini tidak memuat secret. Password, key, dan token disimpan di password manager Rafee.
+Satu VPS menjalankan Dokploy, yang mengelola `apps/api` (server dan worker), `apps/web`, Postgres, dan Traefik (HTTPS). VPS ini juga dipakai project lain milik Rafee. Dokumen ini berisi cara masuk, apa saja yang sudah dipasang, operasi rutin, dan cara restore backup. Dokumen ini tidak memuat secret. Password, key, dan token disimpan di password manager Rafee.
 
-Disiapkan 2026-10-25. Pemilik: Rafee.
+Disiapkan 2026-10-25 di server pertama, dipindah ke server baru 2026-12-12. Pemilik: Rafee.
+
+Catatan bertanggal sebelum 2026-12-12 ditulis untuk server lama (alias `thya` / `thya-ops`, nama service tanpa akhiran kedua). Catatan itu dibiarkan apa adanya sebagai riwayat; untuk server sekarang pakai alias dan nama service di bagian bertanggal 2026-12-12.
 
 ## Ringkasan
 
 | | |
 |---|---|
 | Penyedia | Sumopod, provider Tencent, region Jakarta |
-| Paket | 2 vCPU, RAM 4 GB (terbaca 3,6 GiB), SSD 60 GB, Rp90.000/bulan, aktif sampai 25/11/2026, auto-renewal |
+| Paket | 2 vCPU, RAM 8 GB, SSD 80 GB. Harga dan tanggal perpanjangan: lihat panel Sumopod |
 | OS | Ubuntu 24.04 LTS, timezone Asia/Jakarta |
-| IP publik | `43.173.20.60` (IPv4 saja). IP privat VPC `10.11.18.206` |
-| Dokploy | v0.30.10 (Docker Swarm satu node, Traefik v3.6) |
+| IP publik | `43.173.13.72` (IPv4 saja). IP privat VPC `10.11.44.170` |
+| Dokploy | v0.31.12 (Docker Swarm satu node, Traefik v3.6.25) |
 | Dashboard | https://deploy.sayyidrafee.com |
 | API + webhook WhatsApp | https://thya-api.sayyidrafee.com |
-| Landing + `/demo` | https://thya.veterantech.id |
+| Landing | https://thya.sayyidrafee.com |
 
 **Batas egress Tencent bersifat keras.** Kalau kuota bandwidth bulanan habis, VPS dimatikan otomatis sampai bulan berikutnya ([docs Sumopod](https://docs.sumopod.com/guides/vps/monitor-bandwidth)). Cek tab **Usage** di panel sebelum demo, dan jangan memakai VPS ini untuk menyajikan file besar.
+
+**Server lama** (`43.173.20.60`): decommissioned Des 2026, penghentian layanan dijadwalkan 2026-12-13. Tidak ada yang berjalan atau di-deploy ke sana lagi.
 
 ## Akses
 
 ### SSH
 
-Login hanya dengan key. Login password dan root sudah dimatikan. Alias ada di `~/.ssh/config` Mac Rafee:
+Login hanya dengan key. Login password dan root sudah dimatikan (`AllowUsers ubuntu rafee`). Alias untuk agent sama di Mac dan PC:
 
-| Alias | User | Key (di Mac) | Sudo | Untuk |
+| Alias | User | Key | Sudo | Untuk |
 |---|---|---|---|---|
-| `ssh thya` | `rafee` | `~/.ssh/thya_vps` | pakai password | Rafee |
-| `ssh thya-ops` | `ubuntu` | `~/.ssh/thya_ops` | tanpa password | coding agent / otomasi |
+| `ssh vps-ops` | `ubuntu` | Mac: `~/.ssh/vps_ops`. PC: lihat `~/.ssh/config.d/rafee-vps` | tanpa password (`sudo -n`) | coding agent / otomasi |
 
-Kedua private key memakai passphrase yang tersimpan di Keychain macOS (`ssh-add --apple-use-keychain`). Agent tidak pernah melihat passphrase maupun password sudo.
+Alias ada di `~/.ssh/config` (Mac) dan `~/.ssh/config.d/rafee-vps` (PC). Agent tidak pernah melihat passphrase maupun password sudo.
 
-Untuk mencabut akses agent tanpa mengganggu akses Rafee, hapus baris `ops-agent@thya-vps` dari `/home/ubuntu/.ssh/authorized_keys`.
+Untuk mencabut akses satu agent, hapus baris key-nya dari `/home/ubuntu/.ssh/authorized_keys` (komentar key: `ops-agent-mac@rafee-vps`, `ops-agent-pc@rafee-vps`).
 
 Menambah laptop baru: buat key di laptop itu (`ssh-keygen -t ed25519`), lalu dari sesi yang sudah masuk tambahkan isi `.pub`-nya ke `~/.ssh/authorized_keys` user yang bersangkutan. Jangan menyalin private key antar mesin.
 
 ### Untuk coding agent
 
-Session agent baru yang mengurus infra cukup membaca dokumen ini, lalu memakai alias `thya-ops`:
+Session agent baru yang mengurus infra cukup membaca dokumen ini, lalu memakai alias `vps-ops`:
 
-- Akses: `ssh thya-ops '<perintah>'`. Ini user `ubuntu` dengan sudo tanpa password; jalankan perintah admin dengan `sudo -n`. Key `~/.ssh/thya_ops` sudah ada di ssh-agent macOS, jadi pakai `-o BatchMode=yes`. Kalau login minta passphrase, berhenti dan minta Rafee menjalankan `ssh-add --apple-use-keychain ~/.ssh/thya_ops`.
-- Banyak perintah beruntun: buka satu koneksi master (`ssh -M -S ~/.ssh/cm/thya-ops -o ControlPersist=2h -fN thya-ops`, lalu `ssh -S ~/.ssh/cm/thya-ops thya-ops ...`), supaya tidak kena `ufw limit` (6 koneksi/30 detik). Path socket harus pendek.
+- Akses: `ssh vps-ops '<perintah>'`. Ini user `ubuntu` dengan sudo tanpa password; jalankan perintah admin dengan `sudo -n`. Pakai `-o BatchMode=yes`. Kalau login minta passphrase, berhenti dan minta Rafee memuat key ke ssh-agent.
+- Banyak perintah beruntun: buka satu koneksi master (`ssh -M -S ~/.ssh/cm/vps-ops -o ControlPersist=2h -fN vps-ops`, lalu `ssh -S ~/.ssh/cm/vps-ops vps-ops ...`), supaya tidak kena `ufw limit` (6 koneksi/30 detik). Path socket harus pendek.
 - Dashboard Dokploy (`deploy.sayyidrafee.com`) milik Rafee. Agent tidak login ke sana; perubahan di UI (aplikasi, env, domain, backup) dipandu ke Rafee, lalu diverifikasi agent dari server (`docker service ls/ps/logs`, `/etc/dokploy/traefik/dynamic/`) dan dari luar (`curl`, `openssl s_client`).
-- Repo: GitHub `sayyidrafeed/thya` lewat `gh` yang sudah login. Variable repo boleh diubah agent; secret (`DOKPLOY_*_WEBHOOK_URL`) diisi Rafee dengan `gh secret set`.
+- Repo: GitHub `sayyidrafeed/thya` lewat `gh` yang sudah login. Variable repo boleh diubah agent; secret (`DOKPLOY_*_WEBHOOK_URL`) diisi agent dengan `gh secret set <NAMA>`, nilainya dibaca dari stdin supaya tidak muncul di argumen perintah, riwayat shell, atau log.
 - Batasan: agent tidak mengetik, mencetak, atau menyimpan password, token, private key, atau isi env. Cek env cukup dengan nama variabel atau panjangnya. Konfirmasi dulu ke Rafee sebelum mengubah sshd, firewall, atau Swarm, menghapus volume/data, atau reinstall. Sebelum menutup akses lama, pastikan sesi SSH baru bisa masuk. Jangan sentuh agent Tencent, dan jangan scan host selain VPS ini.
 
 ### Web Console (jalur darurat)
@@ -54,21 +57,24 @@ Pesan `atkbd serio0: Unknown key pressed` di konsol tidak berbahaya. Itu kode to
 
 ### Dashboard Dokploy
 
-https://deploy.sayyidrafee.com, akun admin milik Rafee dengan 2FA. Port 3000 sudah tidak di-publish. Kalau domain atau sertifikat rusak sehingga dashboard tidak bisa dibuka, lihat [Memulihkan akses dashboard](#memulihkan-akses-dashboard).
+https://deploy.sayyidrafee.com, akun admin milik Rafee dengan 2FA. Port 3000 tidak di-publish. Kalau domain atau sertifikat rusak sehingga dashboard tidak bisa dibuka, lihat [Memulihkan akses dashboard](#memulihkan-akses-dashboard).
 
 ## Lapisan keamanan
 
 | Lapisan | Konfigurasi |
 |---|---|
-| Firewall panel Sumopod (Tencent) | Masuk hanya TCP 22, 80, 443 dan ICMP, source `0.0.0.0/0`. Rule bawaan "Allow All Request" sudah dihapus. Ini lapisan utama, karena Docker mem-publish port lewat iptables sehingga **melewati ufw** |
-| ufw | `deny incoming`, `allow outgoing`; `22/tcp` LIMIT, `80/tcp`, `443/tcp` |
-| sshd | `/etc/ssh/sshd_config.d/00-thya-hardening.conf`: `PermitRootLogin no`, `PasswordAuthentication no`, `KbdInteractiveAuthentication no`, `AuthenticationMethods publickey`, `AllowUsers rafee ubuntu`, `MaxAuthTries 3`, `LoginGraceTime 30`, `X11Forwarding no`. Awalan `00` membuatnya dibaca sebelum `50-cloud-init.conf` (yang masih berisi `PasswordAuthentication yes`); di sshd nilai pertama yang menang |
-| fail2ban | `/etc/fail2ban/jail.d/thya.local`: jail `sshd` (5 gagal dalam 10 menit → ban 1 jam) dan `recidive` (ban 1 minggu) |
-| Update keamanan | unattended-upgrades aktif. Image Tencent mengomentari origin `-security`, jadi origin itu diaktifkan lewat `/etc/apt/apt.conf.d/52thya-unattended-upgrades`. Tidak ada reboot otomatis |
-| Swap | `/swap.img` 1,9 GB bawaan image, `vm.swappiness=10` (`/etc/sysctl.d/90-thya-swap.conf`) |
-| Jaringan Docker | Swarm di-init dengan `--default-addr-pool 10.200.0.0/16` supaya tidak bertabrakan dengan subnet VPC `10.11.16.0/22` |
+| Firewall panel Sumopod (Tencent) | Masuk hanya TCP 22, 80, 443 dan ICMP. Rule bawaan "Allow All Request" sudah dihapus. Port baru perlu rule di sini **dan** di host |
+| ufw | `deny incoming`, `allow outgoing`; `22/tcp` LIMIT, `80/tcp`, `443/tcp` (IPv4 dan IPv6). Docker mem-publish port lewat iptables sehingga **melewati ufw**, itu sebabnya ada lapisan berikutnya |
+| `vps-ingress.service` | Unit systemd one-shot yang memuat `/etc/nftables.d/vps-ingress.nft` (tabel `inet vps_ingress`, hook `prerouting` prioritas `mangle`, sebelum DNAT Docker). Di `eth0`: terima koneksi established/related dan balasan DHCP, buang TCP selain 22/80/443, buang semua UDP. Jadi hanya 22, 80, 443 yang terjangkau dari luar, meski ada port yang di-publish Docker |
+| sshd | `/etc/ssh/sshd_config.d/00-vps-hardening.conf`: `PermitRootLogin no`, `PasswordAuthentication no`, `KbdInteractiveAuthentication no`, `AuthenticationMethods publickey`, `AllowUsers ubuntu rafee`, `MaxAuthTries 3`, `LoginGraceTime 30`, `X11Forwarding no`, dan `KexAlgorithms` dengan `sntrup761x25519-sha512@openssh.com` lebih dulu. Awalan `00` membuatnya dibaca sebelum `50-cloud-init.conf` (yang masih berisi `PasswordAuthentication yes`); di sshd nilai pertama yang menang |
+| fail2ban | `/etc/fail2ban/jail.d/vps.local`: jail `sshd` (5 gagal dalam 10 menit → ban 1 jam) dan `recidive` (5 ban dalam 1 hari → ban 1 minggu). Ban lewat nftables |
+| Update keamanan | unattended-upgrades aktif. Image Tencent mengomentari origin `-security`, jadi origin itu diaktifkan lewat `/etc/apt/apt.conf.d/52vps-unattended-upgrades`. Tidak ada reboot otomatis |
+| Swap | `/swap.img` 1,9 GB bawaan image, `vm.swappiness=10` (`/etc/sysctl.d/90-vps-swap.conf`) |
+| Jaringan Docker | Swarm di-init dengan `--default-addr-pool 10.200.0.0/16` supaya tidak bertabrakan dengan jaringan VPC (`10.11.x.x`) |
 
 Hasil cek port dari luar (2026-10-25): 22, 80, 443 terbuka; 3000, 5432, 2377, 7946, 8080, 9000 tertutup.
+
+Hasil cek port dari luar di server baru (2026-12-12): 22, 80, 443 terbuka; 3000, 5432, 2377, 7946, 8080, 9000 tidak menjawab.
 
 `ufw limit 22/tcp` menolak IP yang membuka lebih dari 6 koneksi SSH dalam 30 detik. Skrip yang menjalankan banyak perintah SSH beruntun sebaiknya memakai satu koneksi (`ControlMaster`).
 
@@ -82,18 +88,20 @@ Semua record **DNS only** (awan abu-abu di Cloudflare). Traefik mengambil sertif
 
 | Zona | Type | Name | Content | Status |
 |---|---|---|---|---|
-| `sayyidrafee.com` | A | `deploy` | `43.173.20.60` | aktif |
-| `sayyidrafee.com` | A | `thya-api` | `43.173.20.60` | aktif |
-| `veterantech.id` | A | `thya` | `43.173.20.60` | aktif |
+| `sayyidrafee.com` | A | `deploy` | `43.173.13.72` | aktif |
+| `sayyidrafee.com` | A | `thya-api` | `43.173.13.72` | aktif |
+| `sayyidrafee.com` | A | `thya` | `43.173.13.72` | aktif |
+
+Record `thya` di `veterantech.id` tidak dipakai lagi. Per 2026-12-12 namanya tidak ada (`Non-existent domain`).
 
 ## Postgres
 
-- Service Dokploy `thya-db` di project `thya`, nama service Swarm `thya-db-yhfnxu`, image `pgvector/pgvector:0.8.7-pg17` (PostgreSQL 17.11). Versi di-pin; pg18 tidak dipakai karena image pg18 memindahkan direktori data dan berbenturan dengan mount `/var/lib/postgresql/data` bawaan Dokploy. Data di volume `thya-db-yhfnxu-data`.
+- Service Dokploy `thya-db` di project `thya`, nama service Swarm `thya-db-yhfnxu-zywinb`, image `pgvector/pgvector:0.8.7-pg17` (PostgreSQL 17.12 per 2026-12-12). Versi di-pin; pg18 tidak dipakai karena image pg18 memindahkan direktori data dan berbenturan dengan mount `/var/lib/postgresql/data` bawaan Dokploy. Data di volume `thya-db-yhfnxu-zywinb-data`.
 - Database `thya`, user `thya` (superuser di container ini). Password di-generate Dokploy dan hanya terlihat di tab database itu.
-- **Tidak ada External Port.** Service hanya terhubung ke `dokploy-network`. Aplikasi `thya-api` memakai *Internal Connection URL* dari tab database (host `thya-db-yhfnxu`, port 5432, database `thya`) sebagai env `DATABASE_URL`.
+- **Tidak ada External Port.** Service hanya terhubung ke `dokploy-network`. Aplikasi `thya-api` memakai *Internal Connection URL* dari tab database (host `thya-db-yhfnxu-zywinb`, port 5432, database `thya`) sebagai env `DATABASE_URL`.
 - Schema dibuat migrasi Drizzle `apps/api/drizzle/` saat server start (`src/db/migrate.ts`, dengan advisory lock). Migrasi yang sudah tercatat di `drizzle.__drizzle_migrations` tidak dijalankan ulang, jadi perubahan schema berikutnya harus berupa file migrasi baru, bukan edit file lama.
 - Extension `vector` 0.8.7 tersedia. Belum ada migrasi yang membuatnya, karena schema belum memakai kolom vector. Migrasi pertama yang butuh embedding cukup menambahkan `CREATE EXTENSION IF NOT EXISTS vector;`.
-- Cek cepat dari VPS (agent): `ssh thya-ops 'sudo docker exec $(sudo docker ps -q -f name=thya-db) psql -U thya -d thya -c "\dt"'`.
+- Cek cepat dari VPS (agent): `ssh vps-ops 'sudo docker exec $(sudo docker ps -q -f name=thya-db) psql -U thya -d thya -c "\dt"'`.
 
 Diverifikasi 2026-10-25 lewat `ssh thya-ops`:
 - `docker service inspect thya-db-yhfnxu`: `Endpoint.Ports` kosong, hanya `dokploy-network`; tidak ada listener 5432 di host (`ss -ltnp`).
@@ -102,36 +110,40 @@ Diverifikasi 2026-10-25 lewat `ssh thya-ops`:
 - Migrasi engine di DB kosong: container sekali pakai `oven/bun:1.4.2` di `dokploy-network` dengan `DATABASE_URL` dari spec `thya-api` (tidak dicetak), menjalankan `runMigrations` dari `apps/api/src/db/migrate.ts`. Host `thya-db-yhfnxu` terjangkau. Run pertama sukses (98 ms), run kedua tanpa perubahan. Hasilnya 18 tabel di `public` dan satu baris di `drizzle.__drizzle_migrations` (`0000_init`). Container, file sementara, dan image `oven/bun` sudah dihapus dari VPS.
 - Image `thya-api:main` yang jalan saat itu belum memakai DB. Koneksi dari aplikasi sungguhan baru terbukti setelah kode engine di-deploy.
 
+Diverifikasi 2026-12-12 lewat `ssh vps-ops`:
+- `docker service ls`: `thya-db-yhfnxu-zywinb` 1/1, image `pgvector/pgvector:0.8.7-pg17`, kolom PORTS kosong. Port 5432 tidak menjawab dari luar.
+- `psql`: `select version()` → PostgreSQL 17.12; `drizzle.__drizzle_migrations` berisi 8 baris.
+- `DATABASE_URL` di `thya-api` menunjuk host `thya-db-yhfnxu-zywinb:5432`, database `thya` (hanya bagian setelah `@` yang dibaca).
+
 ### Lokal
 
 `scripts/db-local.sh` menjalankan container `thya-postgres` dengan image yang sama, di `127.0.0.1:5452`, volume `thya-pgdata`, plus database `thya_test` untuk tes integrasi. Login `thya/thya` hanya untuk lokal. `DATABASE_URL` dan `TEST_DATABASE_URL` di `.env.example` sudah cocok dengan script ini. Container dibatasi 512 MB dan 1 CPU, tanpa auto-restart, karena MacBook Rafee (M4, 16 GB) dipakai bersama project lain. Matikan dengan `scripts/db-local.sh stop` setelah selesai; datanya tetap ada di volume.
 
 ### Backup
 
-**Belum dipasang.** Rafee menunda backup R2 pada 2026-10-25, setelah `thya-db` dibuat. Sampai backup aktif, isi DB hanya ada di volume `thya-db-yhfnxu-data` di VPS ini. Rencana di bawah ini berlaku begitu backup dipasang, dan wajib aktif sebelum ada data UMKM sungguhan.
+**Tidak ada backup otomatis.** Destination R2 dan jadwal backup tidak pernah dipasang, dan Rafee memutuskan tidak memasang backup harian (2026-12-12). Isi DB hanya ada di volume `thya-db-yhfnxu-zywinb-data` di VPS ini, tanpa salinan di tempat lain. Kalau VPS atau volumenya hilang, datanya hilang.
 
-- Tujuan: Cloudflare R2, bucket `thya-backups`. Token R2 hanya berhak Object Read & Write di bucket itu, dan dimasukkan Rafee langsung ke Dokploy (Settings → S3 Destinations).
-- Jadwal: `0 19 * * *`. Container Dokploy berjalan dalam UTC, jadi ini = **02.00 WIB** setiap hari. Prefix `postgres`, simpan 14 terakhir.
-- Dokploy tidak mengenkripsi arsip backup. Bucket R2 terenkripsi at rest secara default.
+Sebelum operasi berisiko, buat dump manual dari Mac atau PC:
+
+```bash
+ssh vps-ops 'sudo docker exec $(sudo docker ps -q -f name=thya-db) pg_dump -U thya -d thya -Fc' > thya-$(date +%F).dump
+```
+
+Perintah ini hanya membaca (dicoba 2026-12-12, menghasilkan dump sekitar 2 MB). Simpan file dump di luar VPS.
 
 ### Restore
 
-Lewat dashboard: `thya-db` → **Backups → Restore**, pilih destination R2, cari file di prefix `postgres/`, isi nama database, lalu klik **Restore** ([docs Dokploy](https://docs.dokploy.com/docs/core/databases/restore)). Restore menimpa isi database tujuan. Untuk latihan, restore dulu ke database lain.
-
-Lewat SSH, kalau dashboard tidak bisa dibuka:
+Tanpa backup otomatis, tidak ada destination untuk restore lewat dashboard. Restore hanya bisa dari dump manual di atas. Restore menimpa isi database tujuan; untuk latihan, restore dulu ke database lain.
 
 ```bash
-# 1. Unduh file backup dari R2 (dashboard Cloudflare → R2 → thya-backups) ke Mac, lalu salin ke VPS
-scp thya-backup.sql.gz thya:/tmp/
-
-# 2. Di VPS: cari container Postgres, lalu restore
-ssh thya
+scp thya-2026-12-12.dump vps-ops:/tmp/
+ssh vps-ops
 CID=$(sudo docker ps -q -f name=thya-db)
-gunzip -c /tmp/thya-backup.sql.gz | sudo docker exec -i "$CID" pg_restore -U thya -d thya --clean --if-exists --no-owner
-rm /tmp/thya-backup.sql.gz
+sudo docker exec -i "$CID" pg_restore -U thya -d thya --clean --if-exists --no-owner < /tmp/thya-2026-12-12.dump
+rm /tmp/thya-2026-12-12.dump
 ```
 
-Format arsip dan perintah di atas diverifikasi lewat uji restore; lihat [Status](#status-dan-yang-masih-menunggu).
+Perintah restore ini belum diuji di server sekarang.
 
 ## Aplikasi dan CI/CD
 
@@ -140,68 +152,84 @@ Image dibangun di GitHub Actions, bukan di VPS. Dengan begitu RAM VPS tidak terp
 ```
 push ke main → CI (fmt, lint, typecheck, test)
              → Publish images: build apps/api dan apps/web → ghcr.io/sayyidrafeed/thya-{api,web}:main + :sha-<commit>
-             → POST ke webhook Auto Deploy Dokploy → Dokploy pull :main dan restart service
+             → POST ke webhook Auto Deploy Dokploy (api, worker, web) → Dokploy pull :main dan restart service
 ```
 
 - Workflow: `.github/workflows/ci.yml` dan `.github/workflows/publish-images.yml`. Publish hanya berjalan setelah CI sukses pada push ke `main`; pull request tidak pernah sampai ke tahap publish.
-- Dockerfile: `apps/api/Dockerfile` (Bun 1.4.2, user non-root `bun`, `HEALTHCHECK` ke `/health`) dan `apps/web/Dockerfile` (static export → nginx). Keduanya di-build dari root repo.
+- Dockerfile: `apps/api/Dockerfile` (Bun 1.4.5, user non-root `bun`, `HEALTHCHECK` ke `/health`) dan `apps/web/Dockerfile` (static export → nginx). Keduanya di-build dari root repo.
 - Pengaturan repo GitHub (Settings → Secrets and variables → Actions):
 
 | Nama | Jenis | Isi |
 |---|---|---|
 | `API_PUBLIC_URL` | variable | `https://thya-api.sayyidrafee.com` (build arg `NEXT_PUBLIC_API_URL` untuk web) |
-| `DOKPLOY_API_WEBHOOK_URL` | **secret** | Webhook URL aplikasi `thya-api` (tab General → Auto Deploy on, lalu tab Deployments → Webhook URL). Diisi Rafee sendiri; token di URL itu cukup untuk memicu deploy |
+| `DOKPLOY_API_WEBHOOK_URL` | **secret** | Webhook URL aplikasi `thya-api` (tab General → Auto Deploy on, lalu tab Deployments → Webhook URL). Diisi dengan `gh secret set`, nilai dari stdin; token di URL itu cukup untuk memicu deploy |
+| `DOKPLOY_WORKER_WEBHOOK_URL` | **secret** | Sama, untuk aplikasi `thya-worker` (image yang sama dengan `thya-api`, jadi di-redeploy bersama) |
 | `DOKPLOY_WEB_WEBHOOK_URL` | **secret** | Sama, untuk aplikasi `web` |
+
+  Ketiga secret harus menunjuk ke Dokploy di https://deploy.sayyidrafee.com. Server lama tidak boleh menerima deploy lagi.
 
   Kalau secret webhook belum diisi, workflow tetap mem-publish image dan melewati langkah deploy. Webhook dipilih daripada API key Dokploy karena API key setara akses admin, sedangkan webhook hanya bisa memicu deploy satu aplikasi. Kalau URL bocor, buat ulang token di Dokploy (Deployments → Refresh Token).
 
 ### Aplikasi `thya-api` di Dokploy
 
 - Project `thya` → Application `thya-api`, Provider **Docker**: image `ghcr.io/sayyidrafeed/thya-api:main`, Registry URL `ghcr.io`. Kalau package GHCR dibuat public, username dan password dikosongkan. Kalau private, isi username GitHub dan PAT (classic) dengan scope `read:packages` saja.
-- Env (tab Environment, tidak ada di repo maupun image): `NETRA_API_KEY`, `NETRA_BASE_URL=https://api.netraruntime.com/v1`, `NETRA_MODEL=deepseek/deepseek-v4.1-flash`, `PORT=3001`, `DATABASE_URL`.
+- Env (tab Environment, tidak ada di repo maupun image): `NETRA_API_KEY`, `NETRA_BASE_URL=https://api.netraruntime.com/v1`, `NETRA_MODEL=deepseek/deepseek-v4.1-flash`, `PORT=3001`, `DATABASE_URL`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_RECAP_TEMPLATE`, `WHATSAPP_REMINDER_TEMPLATE`. Daftar ini dicek lewat nama variabel di `docker service inspect` (2026-12-12). `WEB_ORIGINS` sudah dihapus bersama CORS (PR #9).
 - Domain: `thya-api.sayyidrafee.com`, path `/`, container port `3001`, HTTPS Let's Encrypt.
 - Health check: `GET /health` menjawab `status`, `db`, `jobs`, `whatsapp`, `queueLagSeconds`, dan `webhookDrops` (lihat [Membaca pesan yang dibuang webhook](#membaca-pesan-yang-dibuang-webhook)). HTTP 503 hanya kalau DB tidak terjangkau.
 - Rollback: ubah image ke `ghcr.io/sayyidrafeed/thya-api:sha-<commit-sebelumnya>`, lalu Deploy. Kembalikan ke `:main` setelah perbaikan di-push.
 
-### Aplikasi `web` (landing + `/demo`) di Dokploy
+### Aplikasi `thya-worker` di Dokploy
+
+- Image sama dengan `thya-api` (`ghcr.io/sayyidrafeed/thya-api:main`), command `bun src/worker.ts`. Tanpa domain dan tanpa `PORT`. Env: `DATABASE_URL`, `NETRA_API_KEY`, `NETRA_BASE_URL`, `NETRA_MODEL`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_VERIFY_TOKEN`.
+- Redeploy lewat `DOKPLOY_WORKER_WEBHOOK_URL`, di job yang sama dengan `thya-api`.
+
+### Aplikasi `web` (landing) di Dokploy
 
 - Project `thya` → Application `web`, Provider **Docker**: image `ghcr.io/sayyidrafeed/thya-web:main`, Registry URL `ghcr.io`, tanpa kredensial. Tidak ada env; URL API sudah tertanam saat build (variable repo `API_PUBLIC_URL`, termasuk di `connect-src` CSP).
-- Domain: `thya.veterantech.id`, path `/`, container port `3000` (nginx-unprivileged), HTTPS Let's Encrypt.
+- Domain: `thya.sayyidrafee.com`, path `/`, container port `3000` (nginx-unprivileged), HTTPS Let's Encrypt.
 - Mengganti URL API berarti ubah `API_PUBLIC_URL` di GitHub, lalu build ulang. Env di Dokploy tidak berpengaruh untuk web.
 
 Diverifikasi 2026-10-25: `/` dan `/demo` → 200; header CSP, `X-Frame-Options: DENY`, dan `nosniff` aktif; preflight CORS dari origin landing → 204; satu pesan `/demo/chat` lewat jalur publik dijawab sampai `finishReason: stop`.
+
+Sejak 2026-12-12 API tidak mengirim header CORS lagi (PR #9), jadi preflight di atas tidak berlaku.
+
+Diverifikasi 2026-12-12, deploy pertama lewat server baru (commit `fa42568`, PR #9):
+- Actions: CI (run 48967097568) dan Publish images (run 48967195269) sukses. Langkah "Redeploy on Dokploy" untuk api dan web, serta "Redeploy worker on Dokploy", masing-masing menjawab `{"message":"Application deployed successfully"}` dari `curl --fail-with-body`.
+- Server (`vps-ops`, `43.173.13.72`): `thya-api-nc08wz-gjytq3` dan `thya-worker-acoexr-lfxxxa` mulai 11:11–11:12 UTC dengan image id `c4af9d876ee2` (`thya-api:main`, digest manifest `sha256:03de1c828b76…` sama dengan yang dipublish); `thya-web-gyei8s-kh2hjg` mulai 11:11 UTC dengan digest `sha256:819226fc2f57…`, sama dengan yang dipublish (isi web tidak berubah, jadi konfigurasi image masih bertanggal 2026-12-06). Semua 1/1.
+- `https://thya-api.sayyidrafee.com/health` → 200 (`status`, `db`, `jobs` bernilai `ok`), `https://thya.sayyidrafee.com` → 200.
 
 ## Operasi rutin
 
 | Kapan | Apa |
 |---|---|
-| Mingguan, dan H-1 demo | Panel → tab **Usage**: sisa bandwidth. Dokploy → `thya-db` → Backups: backup terakhir sukses |
-| Setelah unattended-upgrades memasang kernel | `ssh thya 'test -f /var/run/reboot-required && echo PERLU_REBOOT'`, lalu `ssh thya sudo reboot` di luar jam demo |
-| Update Dokploy | Dashboard → Settings → **Updates**. Jangan update menjelang 10–11 Nov 2026 |
+| Mingguan | Panel → tab **Usage**: sisa bandwidth |
+| Setelah unattended-upgrades memasang kernel | `ssh vps-ops 'test -f /var/run/reboot-required && echo PERLU_REBOOT'`, lalu `ssh vps-ops sudo reboot`. Reboot menghentikan semua project di VPS ini sebentar |
+| Update Dokploy | Dashboard → Settings → **Updates** |
 | Docker | Paket `docker-ce` di-*hold* oleh installer Dokploy; jangan di-upgrade manual tanpa cek kompatibilitas Dokploy |
-| Bulanan: disk | `ssh thya 'df -h / && sudo docker system df'`. Setiap deploy memindahkan tag `:main` dan meninggalkan image lama `<none>`, tapi layer-nya dipakai bersama, jadi pertambahannya kecil (2026-10-25: yang bisa dihapus 253 MB, disk kosong 45 GB). Kalau sisa disk di bawah 10 GB: `ssh thya 'sudo docker image prune -f && sudo apt-get clean'` |
-| Cek ban fail2ban | `ssh thya sudo fail2ban-client status sshd`. Membuka ban: `sudo fail2ban-client set sshd unbanip <IP>` |
+| Bulanan: disk | `ssh vps-ops 'df -h / && sudo docker system df'`. Setiap deploy memindahkan tag `:main` dan meninggalkan image lama `<none>`, tapi layer-nya dipakai bersama, jadi pertambahannya kecil (2026-10-25: yang bisa dihapus 253 MB, disk kosong 45 GB). Kalau sisa disk di bawah 10 GB: `ssh vps-ops 'sudo docker image prune -f && sudo apt-get clean'` |
+| Cek ban fail2ban | `ssh vps-ops sudo fail2ban-client status sshd`. Membuka ban: `sudo fail2ban-client set sshd unbanip <IP>` |
 
 ### Memulihkan akses dashboard
 
-Kalau https://deploy.sayyidrafee.com tidak bisa dibuka (DNS berubah, sertifikat gagal), buka sementara port 3000 hanya ke localhost VPS lalu masuk lewat tunnel:
+Port 3000 tidak di-publish, dan firewall panel serta `vps-ingress.service` menutupnya dari internet. Kalau https://deploy.sayyidrafee.com tidak bisa dibuka (DNS berubah, sertifikat gagal), ada dua jalur:
+
+1. **Tunnel SSH ke task Dokploy.** Cari alamat task di `docker_gwbridge` (antarmuka `eth1` di network namespace container; alamatnya berubah kalau task restart), pastikan `/api/health` menjawab 200, lalu teruskan port:
 
 ```bash
-ssh thya 'sudo docker service update --publish-add "published=3000,target=3000,mode=host" dokploy'
-ssh -N -L 3000:localhost:3000 thya     # biarkan terbuka, lalu buka http://localhost:3000
+ssh vps-ops 'P=$(sudo docker inspect --format "{{.State.Pid}}" $(sudo docker ps -q -f name=dokploy.1)); sudo nsenter -t $P -n ip -4 -o addr show eth1'
+ssh vps-ops 'curl -s -o /dev/null -w "%{http_code}\n" http://<alamat>:3000/api/health'
+ssh -N -L 3000:<alamat>:3000 vps-ops     # biarkan terbuka, lalu buka http://localhost:3000
 ```
 
-Firewall panel tetap menutup 3000 dari internet. Setelah domain beres, tutup lagi:
+   Dicoba 2026-12-12: alamat `eth1` menjawab 200, sedangkan alamat overlay `dokploy-network` tidak terjangkau dari host.
 
-```bash
-ssh thya 'sudo docker service update --publish-rm "published=3000,target=3000,mode=host" dokploy'
-```
+2. **`settings.togglePanelPort`** lewat API Dokploy, untuk membuka port 3000 sementara. Dokploy tidak mengizinkan penggantian domain panel selama port itu tidak di-publish, jadi langkah ini perlu kalau yang diubah adalah domain panelnya. Menutup lagi harus lewat panel itu sendiri (host `deploy.sayyidrafee.com`; lewat tunnel, kirim header `Host: deploy.sayyidrafee.com`).
 
 ### Kalau SSH terkunci
 
 1. Buka Web Console di panel, lalu login `ubuntu` atau `rafee`.
 2. Cek `sudo sshd -t`, `sudo ufw status`, dan `sudo fail2ban-client status sshd`.
-3. Kalau sshd tidak mau start karena konfigurasi: pindahkan `/etc/ssh/sshd_config.d/00-thya-hardening.conf` ke `/root/`, lalu `sudo systemctl restart ssh`. Setelah masalahnya ketemu, kembalikan file itu.
+3. Kalau sshd tidak mau start karena konfigurasi: pindahkan `/etc/ssh/sshd_config.d/00-vps-hardening.conf` ke `/root/`, lalu `sudo systemctl restart ssh`. Setelah masalahnya ketemu, kembalikan file itu.
 
 ## Webhook, onboarding pilot, dan reset nomor demo
 
@@ -223,7 +251,7 @@ curl -s https://thya-api.sayyidrafee.com/health
 Rekap dari log tanpa membaca isi pesan:
 
 ```bash
-ssh thya-ops 'sudo docker service logs --since 24h thya-api-nc08wz 2>&1 | grep -o "\"reason\":\"[a-z_]*\"" | sort | uniq -c'
+ssh vps-ops 'sudo docker service logs --since 24h thya-api-nc08wz-gjytq3 2>&1 | grep -o "\"reason\":\"[a-z_]*\"" | sort | uniq -c'
 ```
 
 | Kode | Yang terjadi | Penyebab yang paling mungkin | Tindakan |
@@ -237,18 +265,18 @@ ssh thya-ops 'sudo docker service logs --since 24h thya-api-nc08wz 2>&1 | grep -
 
 Urutan cek kalau pesan uji tidak dibalas:
 
-1. Kalau semua hitungan tetap 0 dan jumlah `inbound_messages` tidak bertambah, Meta tidak mengirim ke server. Cek langganan field `messages`, callback URL, dan daftar nomor penerima nomor test. Jumlah baris dicek dengan `ssh thya-ops 'sudo docker exec $(sudo docker ps -q -f name=thya-db) psql -U thya -d thya -Atc "select count(*) from inbound_messages"'`.
+1. Kalau semua hitungan tetap 0 dan jumlah `inbound_messages` tidak bertambah, Meta tidak mengirim ke server. Cek langganan field `messages`, callback URL, dan daftar nomor penerima nomor test. Jumlah baris dicek dengan `ssh vps-ops 'sudo docker exec $(sudo docker ps -q -f name=thya-db) psql -U thya -d thya -Atc "select count(*) from inbound_messages"'`.
 2. Kalau `bad_signature` atau `other_phone_number` naik satu per pesan uji, perbaiki env yang disebut di tabel, lalu deploy ulang.
 3. Kalau hitungan tetap 0 tapi `inbound_messages` bertambah, pesan sudah tersimpan. Cek `jobs` dan `queueLagSeconds` di `/health`, lalu log `agent-turn` di worker.
 
 ### Menjalankan script di produksi
 
-Image `thya-api` tidak membawa folder `apps/api/scripts`, jadi folder itu disalin ke container yang sedang jalan. Env container sudah berisi `DATABASE_URL`. Dari root repo di Mac, pada commit yang sedang ter-deploy:
+Image `thya-api` tidak membawa folder `apps/api/scripts`, jadi folder itu disalin ke container yang sedang jalan. Env container sudah berisi `DATABASE_URL`. Dari root repo di Mac atau PC, pada commit yang sedang ter-deploy:
 
 ```bash
-ssh thya 'mkdir -p /tmp/thya-ops'
-scp -r apps/api/scripts thya:/tmp/thya-ops/
-ssh thya
+ssh vps-ops 'mkdir -p /tmp/thya-ops'
+scp -r apps/api/scripts vps-ops:/tmp/thya-ops/
+ssh vps-ops
 CID=$(sudo docker ps -q -f name=thya-api)
 sudo docker cp /tmp/thya-ops/scripts "$CID":/app/apps/api/
 ```
@@ -259,7 +287,7 @@ Folder itu hilang sendiri di deploy berikutnya. Hapus `/tmp/thya-ops` di VPS set
 
 Prasyarat:
 
-- Backup Postgres sudah aktif dan lulus uji restore (bagian [Backup](#backup)), karena ini data UMKM sungguhan.
+- Backup Postgres sudah aktif dan lulus uji restore (bagian [Backup](#backup)), karena ini data UMKM sungguhan. Per 2026-12-12 tidak ada backup otomatis (keputusan Rafee), jadi syarat ini perlu diputuskan ulang sebelum pilot.
 - Consent tertulis pemilik sudah dicatat sebelum onboarding: teks yang disetujui, tanggal, dan nama pemilik. Tempat penyimpanannya mengikuti keputusan P2, yang masih terbuka. Tanpa consent, onboarding tidak dijalankan.
 - Migrasi `0007_pilot_onboarding` sudah ter-deploy. Migrasi ini jalan otomatis saat `thya-api` start.
 
@@ -272,8 +300,8 @@ Langkah:
 3. Pastikan folder `scripts` sudah ada di container (bagian [Menjalankan script di produksi](#menjalankan-script-di-produksi)). Salin file ke VPS dan ke container, jalankan, lalu hapus kedua salinan file itu:
 
 ```bash
-scp ~/thya-pilot/warung-x.json thya:/tmp/thya-ops/pilot.json
-ssh thya
+scp ~/thya-pilot/warung-x.json vps-ops:/tmp/thya-ops/pilot.json
+ssh vps-ops
 CID=$(sudo docker ps -q -f name=thya-api)
 sudo docker cp /tmp/thya-ops/pilot.json "$CID":/tmp/pilot.json
 sudo docker exec -w /app/apps/api "$CID" bun scripts/onboard-business.ts /tmp/pilot.json
@@ -295,7 +323,7 @@ Reset hanya berlaku untuk nomor tim atau presenter yang didaftarkan lewat `phone
 3. Pastikan folder `scripts` sudah ada di container (bagian [Menjalankan script di produksi](#menjalankan-script-di-produksi)), lalu jalankan tanpa flag. Tanpa flag, script hanya mencetak jumlah baris per tabel yang akan dihapus dan tidak menghapus apa pun.
 
 ```bash
-ssh thya
+ssh vps-ops
 CID=$(sudo docker ps -q -f name=thya-api)
 sudo docker exec -w /app/apps/api "$CID" bun scripts/reset-demo-phone.ts 62812xxxxxxxx
 ```
@@ -307,17 +335,17 @@ Di lokal, perintah yang sama tersedia dari `apps/api` sebagai `bun run pilot:onb
 
 ## Setup dari nol (ringkas)
 
-Urutan yang dipakai 2026-10-25, untuk mengulang di VPS baru:
+Urutan yang dipakai di server pertama (2026-10-25), dengan nama file disesuaikan ke konfigurasi server sekarang (2026-12-12), untuk mengulang di VPS baru:
 
 1. Panel: firewall TCP 22/80/443 + ICMP, hapus "Allow All Request".
-2. Pasang key `thya_ops` ke user `ubuntu` (`ssh-copy-id`). Root di image Tencent tidak menerima login password lewat SSH; user awalnya `ubuntu`.
-3. `apt full-upgrade`, pasang `fail2ban ufw unattended-upgrades`, timezone Asia/Jakarta, drop-in unattended-upgrades dan swappiness, user `rafee` + key `thya_vps`, reboot.
-4. Rafee: `ssh -t thya-ops sudo passwd rafee`.
-5. Drop-in sshd, `sshd -t`, reload. Tes dari sesi baru: key masuk, password dan root ditolak. Sesi lama tetap terbuka sampai tes lolos.
-6. ufw 22 (limit)/80/443, enable. fail2ban `thya.local`.
+2. Pasang key agent ke user `ubuntu` (`ssh-copy-id`). Root di image Tencent tidak menerima login password lewat SSH; user awalnya `ubuntu`.
+3. `apt full-upgrade`, pasang `fail2ban ufw unattended-upgrades`, timezone Asia/Jakarta, drop-in unattended-upgrades (`52vps-unattended-upgrades`) dan swappiness (`90-vps-swap.conf`), user `rafee` + key-nya, reboot.
+4. Rafee: `ssh -t vps-ops sudo passwd rafee`.
+5. Drop-in sshd (`00-vps-hardening.conf`), `sshd -t`, reload. Tes dari sesi baru: key masuk, password dan root ditolak. Sesi lama tetap terbuka sampai tes lolos.
+6. ufw 22 (limit)/80/443, enable. fail2ban `vps.local`. `vps-ingress.service` dengan `/etc/nftables.d/vps-ingress.nft`.
 7. Baca skrip https://dokploy.com/install.sh, lalu jalankan dengan `DOCKER_SWARM_INIT_ARGS="--default-addr-pool 10.200.0.0/16 --default-addr-pool-mask-length 24"`.
-8. Buat admin lewat tunnel `ssh -N -L 3000:localhost:3000 thya`, aktifkan 2FA, set Server Domain + Let's Encrypt, lalu `--publish-rm` port 3000.
-9. Postgres pgvector, destination R2, jadwal backup, uji restore.
+8. Buat admin lewat tunnel ke port 3000 (lihat [Memulihkan akses dashboard](#memulihkan-akses-dashboard)), aktifkan 2FA, set Server Domain + Let's Encrypt, lalu tutup lagi port 3000.
+9. Postgres pgvector (tanpa backup otomatis, lihat [Backup](#backup)).
 10. Variable dan secret repo GitHub, aplikasi Dokploy dari image GHCR, lalu domain.
 
 ## Status dan yang masih menunggu
@@ -334,3 +362,11 @@ Per 2026-10-25:
 - [ ] Aktifkan 2FA Dokploy (belum dikonfirmasi)
 - [x] Landing `thya.veterantech.id` di Dokploy VPS ini, redeploy otomatis lewat webhook
 - [ ] Catat batas bandwidth paket dari tab Usage
+
+Per 2026-12-12 (server baru):
+
+- [x] Pindah ke VPS baru `43.173.13.72` (Dokploy v0.31.12): `thya-db`, `thya-api`, `thya-worker`, `thya-web` jalan 1/1
+- [x] Deploy pertama lewat server baru sukses, tiga webhook menjawab 2xx, image yang jalan sama dengan yang dipublish, `/health` dan landing 200 (lihat [Aplikasi dan CI/CD](#aplikasi-dan-cicd))
+- [x] Firewall panel hanya 22/80/443 + ICMP, UFW + fail2ban, `vps-ingress.service` aktif
+- [x] Server lama decommissioned (penghentian layanan dijadwalkan 2026-12-13)
+- [ ] Backup R2: tidak dipasang. Rafee memutuskan tanpa backup harian; daftar di atas yang menyebut destination R2 dan uji restore tidak akan dikerjakan

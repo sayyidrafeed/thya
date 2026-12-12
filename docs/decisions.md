@@ -272,3 +272,8 @@ Keputusan di bawah diambil session engine saat Rafee tidur, supaya pekerjaan tid
 ## 2026-12-12 (CORS dan WEB_ORIGINS dihapus, Rafee)
 
 - **API tidak lagi mengirim header CORS dan env `WEB_ORIGINS` dihapus.** Menggantikan keputusan "CORS ditulis manual" tanggal 2026-10-25. Alasan: tidak ada browser yang memanggil API. Playground di landing berjalan dari skrip lokal tanpa request ke API, `/demo` sudah dihapus dari web, dan hook `use-demo-chat` tidak diimpor siapa pun. Pemanggil server-ke-server (webhook WhatsApp dari Meta, worker) tidak terpengaruh CORS. Kalau chat browser kembali, CORS dipasang lagi dengan origin eksplisit. Pemilik: Rafee.
+
+## 2026-12-12 (pindah VPS dan tanpa backup harian, Rafee)
+
+- **Thya pindah ke VPS baru `43.173.13.72` (2 vCPU / 8 GB / 80 GB), server lama decommissioned.** Landing tayang di `https://thya.sayyidrafee.com`; record `thya` di `veterantech.id` tidak dipakai lagi. VPS baru dipakai bersama project lain. Runbook, `docs/architecture.md`, dan README mengikuti server baru.
+- **Backup harian ke R2 tidak dipasang.** Menggantikan rencana backup 02.00 WIB tanggal 2026-10-25. Tidak ada backup otomatis; salinan hanya lewat dump manual (lihat runbook, bagian Backup). Alasan tidak dicatat saat keputusan ini diambil. Pemilik: Rafee.
