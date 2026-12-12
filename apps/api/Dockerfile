@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 # Build from the repo root so the workspace lockfile is in context: docker build -f apps/api/Dockerfile .
-# Env (NETRA_*, DATABASE_URL, WEB_ORIGINS, ...) comes from Dokploy at runtime, never from the image.
+# Env (NETRA_*, DATABASE_URL, ...) comes from Dokploy at runtime, never from the image.
 
 FROM oven/bun:1.4.5 AS deps
 WORKDIR /app

@@ -20,15 +20,6 @@ export const env = createEnv({
     NETRA_MODEL: z.string().min(1).default("deepseek/deepseek-v4.1-flash"),
     DATABASE_URL: z.url({ error: "DATABASE_URL belum diisi. Lihat .env.example." }),
     PORT: z.coerce.number().int().positive().default(3001),
-    WEB_ORIGINS: z
-      .string()
-      .default("http://localhost:3000")
-      .transform((value) =>
-        value
-          .split(",")
-          .map((origin) => origin.trim())
-          .filter(Boolean),
-      ),
     // WhatsApp Cloud API. The channel turns on only when all four are set (morning-handoff.md).
     WHATSAPP_ACCESS_TOKEN: z.string().min(1).optional(),
     WHATSAPP_PHONE_NUMBER_ID: z.string().min(1).optional(),

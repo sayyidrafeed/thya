@@ -29,7 +29,7 @@ thya/
 Sudah ada di `apps/api`:
 - `POST /demo/chat`: body `{ messages: UIMessage[] }` dari `useChat` (`DefaultChatTransport`), balasan berupa UI message stream AI SDK v7. Sejak 2026-10-25 (Q2) giliran diselesaikan dan dicek angkanya dulu, lalu dikirim sekaligus: bagian tool (output berstatus `ok`/`error`) diikuti satu teks, tanpa streaming per token. Hanya 20 pesan terakhir yang dikirim ke LLM. Pesan `system` dari client ditolak. Ukuran body maksimal 256 KB.
 - `GET /health`.
-- CORS manual (tanpa `@elysiajs/cors`): origin diambil dari env `WEB_ORIGINS` (dipisah koma), method `GET, POST, OPTIONS`, header `content-type`.
+- API tidak mengirim header CORS sejak 2026-12-12. Landing memainkan Playground dari skrip lokal. Kalau chat browser aktif lagi, izinkan origin landing secara eksplisit.
 - Agent: `runTurn` (`src/agent/run-turn.ts`, `generateText`) + 4 tool + `stopWhen: isStepCount(5)`, budget `queryMetric` 4 putaran, timeout 40 detik per giliran, dan cek angka pasca-output (`postcheck.ts`, perilaku gagal Q2). Rincian di `docs/engine-plan.md` §6.1. Tool: `queryMetric` (satu angka: omzet, modal bahan, laba kotor, margin, jumlah terjual, atau "untung"; plus perbandingan periode sebelumnya, tafsiran istilah, dan penjelasan dari `src/semantic/`), `explainConcept` (penjelasan istilah dengan contoh angka user), `getTopMenuItems` (menu terlaris atau paling sepi), `getDailySales` (rincian harian, maksimal 31 hari). Input tool divalidasi Zod. Aturan periode ada di `src/sales/report.ts`: custom tanpa `endDate` atau yang melewati hari ini dipotong sampai hari ini, sedangkan custom yang mulai di masa depan atau sebelum data tersedia ditolak. Penolakan memakai `SalesQueryError`, yang diubah tool menjadi hasil `{ status: "error", message }` supaya model bisa menjelaskan atau memperbaiki panggilannya. Error lain ke UI disamarkan.
 - Jawaban agent memakai format WhatsApp (`*tebal*`, daftar pakai `-`). Web perlu merender format itu atau menampilkannya apa adanya.
 - Env dibaca dari `.env` di root repo (`bun --env-file=../../.env`). Server menolak start kalau `NETRA_API_KEY` kosong.
@@ -68,7 +68,6 @@ Yang sengaja tidak dipakai:
 - **TanStack Query**: web tidak punya server state selain chat demo, yang sudah diurus `useChat`.
 - **Generated API client (OpenAPI/Eden)**: hanya ada satu endpoint yang dipanggil web. Pertimbangkan lagi kalau dashboard masuk scope.
 - **Playwright**: tidak disetujui. Tes perilaku pakai `bun test` bawaan, tanpa dependency: parsing webhook, logika tool, perhitungan rekap.
-- **`@elysiajs/cors`**: tidak ada di daftar yang disetujui. CORS cukup ditulis manual di `server.ts`.
 
 Tooling dev yang ditambahkan saat scaffold, karena script `typecheck` diminta: `typescript` 7 (compiler native) dan `@types/bun`, keduanya devDependency `apps/api`. Belum dikonfirmasi Rafee.
 

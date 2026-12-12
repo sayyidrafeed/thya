@@ -15,7 +15,6 @@ import { hasSales, seedDemoSales } from "./sales/repository";
 import { newTraceId } from "./trace";
 import { startWorkers } from "./wiring";
 
-const allowedOrigins = new Set(env.WEB_ORIGINS);
 const db = createDb(env.DATABASE_URL);
 
 await runMigrations(env.DATABASE_URL);
@@ -63,24 +62,6 @@ const demoChatBody = z.object({
 });
 
 export const app = new Elysia({ serve: { maxRequestBodySize: 256 * 1024 } })
-  .onRequest(({ request, set }) => {
-    const origin = request.headers.get("origin");
-
-    if (origin && allowedOrigins.has(origin)) {
-      set.headers["access-control-allow-origin"] = origin;
-      set.headers.vary = "Origin";
-      set.headers["access-control-expose-headers"] = "x-trace-id";
-    }
-
-    if (request.method === "OPTIONS") {
-      set.headers["access-control-allow-methods"] = "GET, POST, OPTIONS";
-      set.headers["access-control-allow-headers"] = "content-type";
-      set.headers["access-control-max-age"] = "86400";
-      set.status = 204;
-
-      return "";
-    }
-  })
   .use(healthRoute(healthInput))
   // Pictures from showChart for the web demo only (features §4.2); real businesses' never leave by HTTP.
   .get("/attachments/:id", async ({ params, status }) => {
