@@ -34,7 +34,6 @@ Agent bekerja untuk Rafee. Isi paper dan Slides milik Indy dan Nawra: agent bole
 
 ## Batasan yang tidak boleh dilanggar
 
-- **Domain .id wajib.** Landing page tayang di subdomain `veterantech.id` (rencana: `thya.veterantech.id`). Tanpa domain .id, karya tidak sah.
 - **Paper berbahasa Inggris.** Copy landing page boleh Indonesia; teks yang masuk paper harus Inggris.
 - **Data keuangan UMKM tidak boleh keluar Indonesia tanpa alasan.** LLM default lewat NetraRuntime (infra di Indonesia, zero data retention). Provider dibungkus di satu modul supaya bisa diganti.
 - **Jangan klaim kemampuan yang belum jalan.** Status di paper dan landing harus sesuai apa yang benar-benar bisa didemokan.
