@@ -158,7 +158,7 @@ push ke main → CI (fmt, lint, typecheck, test)
 ### Aplikasi `thya-api` di Dokploy
 
 - Project `thya` → Application `thya-api`, Provider **Docker**: image `ghcr.io/sayyidrafeed/thya-api:main`, Registry URL `ghcr.io`. Kalau package GHCR dibuat public, username dan password dikosongkan. Kalau private, isi username GitHub dan PAT (classic) dengan scope `read:packages` saja.
-- Env (tab Environment, tidak ada di repo maupun image): `NETRA_API_KEY`, `NETRA_BASE_URL=https://api.netraruntime.com/v1`, `NETRA_MODEL=deepseek/deepseek-v4.1-flash`, `PORT=3001`, `WEB_ORIGINS=https://thya.veterantech.id`, lalu `DATABASE_URL` begitu kode DB masuk.
+- Env (tab Environment, tidak ada di repo maupun image): `NETRA_API_KEY`, `NETRA_BASE_URL=https://api.netraruntime.com/v1`, `NETRA_MODEL=deepseek/deepseek-v4.1-flash`, `PORT=3001`, `DATABASE_URL`.
 - Domain: `thya-api.sayyidrafee.com`, path `/`, container port `3001`, HTTPS Let's Encrypt.
 - Health check: `GET /health` menjawab `status`, `db`, `jobs`, `whatsapp`, `queueLagSeconds`, dan `webhookDrops` (lihat [Membaca pesan yang dibuang webhook](#membaca-pesan-yang-dibuang-webhook)). HTTP 503 hanya kalau DB tidak terjangkau.
 - Rollback: ubah image ke `ghcr.io/sayyidrafeed/thya-api:sha-<commit-sebelumnya>`, lalu Deploy. Kembalikan ke `:main` setelah perbaikan di-push.
