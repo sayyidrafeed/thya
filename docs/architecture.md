@@ -144,12 +144,12 @@ Satu Postgres dengan pgvector, diakses lewat Drizzle (`drizzle-orm` 0.45.4, `pos
 
 | Komponen | Tempat | Catatan |
 |---|---|---|
-| `apps/web` | Image nginx `ghcr.io/sayyidrafeed/thya-web` (pola Siera / nalarx-docs), dijalankan Dokploy di VPS yang sama, domain `thya.veterantech.id` | Next `output: "export"` → `out/`, di-gzip saat build, disajikan `nginx-unprivileged`. URL API ditanam saat build lewat `NEXT_PUBLIC_API_URL` |
+| `apps/web` | Image nginx `ghcr.io/sayyidrafeed/thya-web` (pola Siera / nalarx-docs), dijalankan Dokploy di VPS yang sama, domain `thya.sayyidrafee.com` | Next `output: "export"` → `out/`, di-gzip saat build, disajikan `nginx-unprivileged`. URL API ditanam saat build lewat `NEXT_PUBLIC_API_URL` |
 | `apps/api` server + worker | VPS Sumopod (Tencent, Jakarta), dikelola Dokploy | Domain `thya-api.sayyidrafee.com` (juga URL webhook WhatsApp). Image dibangun GitHub Actions ke `ghcr.io/sayyidrafeed/thya-api`, lalu Dokploy menarik image itu. Env diisi di Dokploy. HTTPS lewat Traefik bawaan Dokploy + Let's Encrypt |
-| Postgres + pgvector | Service database Dokploy di VPS yang sama | Rencana: image `pgvector/pgvector:0.8.7-pg17`, tanpa port publik, backup harian 02.00 WIB ke Cloudflare R2. Belum dibuat (ditunda 2026-10-25, `apps/api` belum memakai DB) |
+| Postgres + pgvector | Service database Dokploy di VPS yang sama | Image `pgvector/pgvector:0.8.7-pg17`, tanpa port publik. Tidak ada backup otomatis (keputusan Rafee, 2026-12-12) |
 | Dashboard Dokploy | `deploy.sayyidrafee.com` | Port 3000 tidak di-publish; akses hanya lewat HTTPS |
 
-VPS: 2 vCPU / 4 GB / 60 GB SSD, Ubuntu 24.04, IP `43.173.20.60`. Dokploy menggantikan rencana awal Docker Compose + Caddy manual (keputusan Rafee, 2026-10-25): deploy, domain, sertifikat, dan backup database diurus dari satu dashboard. Hardening, akses, DNS, dan cara restore ada di [docs/ops/vps-runbook.md](ops/vps-runbook.md). Batas egress Tencent bersifat keras (VPS mati kalau kuota habis), jadi VPS ini tidak dipakai untuk menyajikan file besar.
+VPS: 2 vCPU / 8 GB / 80 GB SSD, Ubuntu 24.04, IP `43.173.13.72` (dipindah dari server lama pada 2026-12-12). Dokploy menggantikan rencana awal Docker Compose + Caddy manual (keputusan Rafee, 2026-10-25): deploy, domain, dan sertifikat diurus dari satu dashboard. Hardening, akses, DNS, dan cara restore ada di [docs/ops/vps-runbook.md](ops/vps-runbook.md). Batas egress Tencent bersifat keras (VPS mati kalau kuota habis), jadi VPS ini tidak dipakai untuk menyajikan file besar.
 
 ## WhatsApp
 
