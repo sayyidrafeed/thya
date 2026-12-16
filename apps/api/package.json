@@ -22,15 +22,15 @@
     "eval:images": "bun --env-file=../../.env eval/images.ts"
   },
   "dependencies": {
-    "@ai-sdk/openai-compatible": "^3.0.100",
+    "@ai-sdk/openai-compatible": "^3.0.106",
     "@resvg/resvg-js": "^2.6.2",
     "@t3-oss/env-core": "0.13.11",
-    "@tanstack/charts": "^1.5.0",
-    "ai": "^7.1.1",
+    "@tanstack/charts": "^1.5.1",
+    "ai": "^7.1.7",
     "drizzle-orm": "0.45.4",
     "elysia": "^1.4.32",
-    "pg-boss": "12.41.0",
-    "postgres": "3.4.9",
+    "pg-boss": "12.42.1",
+    "postgres": "4.3.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
