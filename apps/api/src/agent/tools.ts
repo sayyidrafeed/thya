@@ -88,7 +88,7 @@ export const queryMetricInputSchema = z.object({
   ...periodFields,
 });
 
-export const explainConceptInputSchema = z.object({
+const explainConceptInputSchema = z.object({
   concept: z.enum(CONCEPT_IDS),
   depth: z
     .enum(["short", "detail"])
@@ -106,9 +106,9 @@ export const topMenuItemsInputSchema = z.object({
   limit: z.number().int().min(1).max(10).describe("Jumlah menu yang ditampilkan, biasanya 5"),
 });
 
-export const dailySalesInputSchema = z.object(periodFields);
+const dailySalesInputSchema = z.object(periodFields);
 
-export const compareChannelsInputSchema = z.object(periodFields);
+const compareChannelsInputSchema = z.object(periodFields);
 
 export const SALES_TOOL_NAMES = [
   "queryMetric",

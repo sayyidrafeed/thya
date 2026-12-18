@@ -11,9 +11,6 @@ export type WhatsAppConfig = {
   graphVersion: string;
 };
 
-// Meta error 131047: more than 24 hours since the owner last wrote, so only a template may go out.
-export const OUTSIDE_WINDOW_CODE = 131_047;
-
 export class WhatsAppError extends Error {
   readonly code: number | null;
   readonly retryable: boolean;
@@ -80,8 +77,8 @@ const mediaInfoSchema = z.object({
 });
 
 // S9: only pictures Thya can read, and not huge ones.
-export const MAX_MEDIA_BYTES = 5 * 1024 * 1024;
-export const READABLE_IMAGES = ["image/jpeg", "image/png"] as const;
+const MAX_MEDIA_BYTES = 5 * 1024 * 1024;
+const READABLE_IMAGES = ["image/jpeg", "image/png"] as const;
 
 export type DownloadedImage = { bytes: Uint8Array; mediaType: (typeof READABLE_IMAGES)[number] };
 

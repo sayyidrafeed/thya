@@ -5,9 +5,9 @@ import { attachments, businesses } from "../../db/schema";
 // Business-features-plan §4.2: PNGs live a week in Postgres (one VPS, no object storage). Tools
 // render and store; channels send. Ids are random v4 UUIDs, never time-ordered and guessable.
 
-export const ATTACHMENT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const ATTACHMENT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
-export const ATTACHMENT_KINDS = ["chart", "summary_card"] as const;
+const ATTACHMENT_KINDS = ["chart", "summary_card"] as const;
 
 export type AttachmentKind = (typeof ATTACHMENT_KINDS)[number];
 

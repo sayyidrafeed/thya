@@ -2,12 +2,12 @@
 // 1440×420 art box; the scene scales it to cover the canvas. Progress runs the way comets travel.
 
 export const artBox = { width: 1440, height: 420 } as const;
-export const focus = { x: 720, y: 210 } as const;
+const focus = { x: 720, y: 210 } as const;
 
 const samples = 56;
 
 // Stable per-fibre variety; never Math.random, so every visit draws the same artwork.
-export function seeded(i: number, salt = 0) {
+function seeded(i: number, salt = 0) {
   const x = Math.sin(i * 127.1 + salt * 311.7) * 43758.5453;
 
   return x - Math.floor(x);

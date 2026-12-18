@@ -8,7 +8,7 @@ import { createBoss, startJobs } from "./jobs";
 import { chatModel } from "./llm";
 
 // Shared by server.ts and worker.ts, so both entrypoints run the same jobs with the same clients.
-export function whatsappDelivery(db: Db): Delivery | null {
+function whatsappDelivery(db: Db): Delivery | null {
   if (whatsapp === null) return null;
 
   return {

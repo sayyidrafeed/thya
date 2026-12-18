@@ -296,7 +296,3 @@ export async function keepTurnDraft(
 
   return kept;
 }
-
-export async function countDrafts(db: Db, businessId: string, status: Draft["status"]) {
-  return db.$count(drafts, and(eq(drafts.businessId, businessId), eq(drafts.status, status)));
-}

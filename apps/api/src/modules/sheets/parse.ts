@@ -6,12 +6,10 @@ import { z } from "zod";
 // A cell as read with UNFORMATTED_VALUE: numbers stay numbers, everything else is text.
 export type Cell = { text: string; number: number | null };
 
-export const cellSchema = z
-  .union([z.string(), z.number(), z.boolean()])
-  .transform((value): Cell => ({
-    text: String(value),
-    number: z.number().safeParse(value).data ?? null,
-  }));
+const cellSchema = z.union([z.string(), z.number(), z.boolean()]).transform((value): Cell => ({
+  text: String(value),
+  number: z.number().safeParse(value).data ?? null,
+}));
 
 export const rowsSchema = z.array(z.array(cellSchema));
 
@@ -169,7 +167,7 @@ const MAX_HEADER_NAMES = 20;
 const MAX_HEADER_LENGTH = 40;
 
 // Header text is untrusted cell content on its way to the model, so it is capped.
-export function headerNames(header: Cell[]): string[] {
+function headerNames(header: Cell[]): string[] {
   return header
     .flatMap((cell) => {
       const name = cell.text.trim().slice(0, MAX_HEADER_LENGTH);

@@ -3,7 +3,7 @@ export const asciiGlyphs = " .·:-=+*#%" as const;
 
 export const asciiCell = { width: 8, height: 12, fontPx: 11 } as const;
 
-export type AsciiGrid = { cols: number; rows: number };
+type AsciiGrid = { cols: number; rows: number };
 
 export type AsciiPattern = {
   id: "flow" | "rain" | "ripple" | "fire" | "hills";

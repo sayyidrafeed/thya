@@ -204,7 +204,7 @@ export async function lastInboundAt(db: Db, businessId: string): Promise<Date | 
 // Outbound WhatsApp messages (engine-plan A13). A turn's reply is written here in the same
 // transaction that stores the turn, then delivered; a retried job finds the row instead of
 // running the model again, and the idempotency key stops a second insert.
-export const outboundPayloadSchema = z.discriminatedUnion("type", [
+const outboundPayloadSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("text"), to: z.string(), text: z.string() }),
   z.object({
     type: z.literal("image"),
@@ -349,10 +349,6 @@ export async function recordDeliveryStatuses(db: Db, statuses: DeliveryStatus[])
 
     await db.update(outboundMessages).set(set).where(eq(outboundMessages.wamid, wamid));
   }
-}
-
-export async function countOutbound(db: Db, traceId: string) {
-  return db.$count(outboundMessages, eq(outboundMessages.traceId, traceId));
 }
 
 // Numbers with sends still pending since before `before`: their sender crashed after the commit.

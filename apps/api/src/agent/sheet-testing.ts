@@ -12,7 +12,7 @@ import {
 
 export type FakeCell = string | number;
 
-export type FakeTab = { id: number; title: string; rows: FakeCell[][] };
+type FakeTab = { id: number; title: string; rows: FakeCell[][] };
 
 export type FakeSpreadsheet = {
   title: string;
@@ -149,7 +149,7 @@ async function createTestAccount(): Promise<ServiceAccount> {
 let sharedAccount: Promise<ServiceAccount> | null = null;
 
 // RSA key generation is slow; one throwaway key serves every test in the process.
-export function testServiceAccount(): Promise<ServiceAccount> {
+function testServiceAccount(): Promise<ServiceAccount> {
   sharedAccount ??= createTestAccount();
 
   return sharedAccount;

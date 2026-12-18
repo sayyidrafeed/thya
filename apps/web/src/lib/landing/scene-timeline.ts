@@ -1,6 +1,6 @@
 import type { ChatStep } from "@/lib/landing/showcase-scenes";
 
-export type Beat = { at: number; shown: number; typing: boolean };
+type Beat = { at: number; shown: number; typing: boolean };
 
 const userGapMs = 550;
 const thinkMs = 350;

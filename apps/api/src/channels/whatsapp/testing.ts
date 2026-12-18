@@ -66,7 +66,7 @@ export const textMessage = (id: string, body: string, from = "6281200000001"): W
   text: { body },
 });
 
-export type GraphCall = { url: string; body: string };
+type GraphCall = { url: string; body: string };
 
 export function graph(responses: Response[]) {
   const calls: GraphCall[] = [];

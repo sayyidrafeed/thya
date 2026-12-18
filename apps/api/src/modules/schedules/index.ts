@@ -33,7 +33,7 @@ export const scheduleSpecSchema = scheduleFields.superRefine((spec, context) => 
 export type ScheduleSpec = z.infer<typeof scheduleSpecSchema>;
 
 // Cross-field rules, worded for the owner because the model relays them.
-export function specProblem(spec: z.infer<typeof scheduleFields>): string | null {
+function specProblem(spec: z.infer<typeof scheduleFields>): string | null {
   if (spec.frequency === "weekly" && spec.dayOfWeek === null)
     return "Jadwal mingguan butuh harinya.";
 
@@ -126,7 +126,7 @@ export async function listActiveSchedules(db: Db, businessId: string): Promise<S
 }
 
 // Checks that the owner sees as messages: a duplicate, too many, or a moment already gone.
-export function checkNewSchedule(spec: ScheduleSpec, active: Schedule[], now: Date): Date {
+function checkNewSchedule(spec: ScheduleSpec, active: Schedule[], now: Date): Date {
   const summary = scheduleSummary(spec);
   const same = active.find((row) => scheduleSummary(specOf(row)) === summary);
 

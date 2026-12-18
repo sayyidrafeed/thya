@@ -17,10 +17,7 @@ import {
 
 const shortDate = (date: string) => formatDateId(date).replace(/ \d{4}$/, "");
 
-export async function activeConnection(
-  db: Db,
-  businessId: string,
-): Promise<StoredConnection | null> {
+async function activeConnection(db: Db, businessId: string): Promise<StoredConnection | null> {
   const [row] = await db
     .select()
     .from(sheetConnections)
@@ -30,7 +27,7 @@ export async function activeConnection(
 }
 
 // Features S5 (default for the final): a newly connected sheet replaces the active one.
-export async function saveConnection(db: Db, businessId: string, connection: StoredConnection) {
+async function saveConnection(db: Db, businessId: string, connection: StoredConnection) {
   await db
     .insert(sheetConnections)
     .values({ businessId, ...connection })
@@ -41,7 +38,7 @@ export async function saveConnection(db: Db, businessId: string, connection: Sto
     });
 }
 
-export async function markConnectionBroken(db: Db, businessId: string, spreadsheetId: string) {
+async function markConnectionBroken(db: Db, businessId: string, spreadsheetId: string) {
   await db
     .update(sheetConnections)
     .set({ status: "broken" })

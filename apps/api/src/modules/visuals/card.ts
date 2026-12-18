@@ -2,9 +2,9 @@ import { escapeXml, FONT_FAMILY, PALETTE, rasterize, truncate } from "./render";
 
 // Weekly recap card (S3 fills it). Every value arrives already formatted, so the card adds no numbers.
 
-export const MAX_CARD_STATS = 4;
+const MAX_CARD_STATS = 4;
 
-export type CardTrend = "up" | "down" | "flat";
+type CardTrend = "up" | "down" | "flat";
 
 export type CardStat = {
   label: string;
