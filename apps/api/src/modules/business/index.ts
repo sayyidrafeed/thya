@@ -68,7 +68,7 @@ export async function ensureDemoBusiness(db: Db): Promise<Business> {
 }
 
 // WhatsApp sends the sender as digits with the country code and no "+", e.g. 6281234567890.
-export function normalizePhone(phone: string): string {
+function normalizePhone(phone: string): string {
   const digits = phone.replace(/\D/g, "");
 
   return digits.startsWith("0") ? `62${digits.slice(1)}` : digits;
@@ -174,7 +174,7 @@ type StoredItem = Pick<typeof menuItems.$inferSelect, "id" | "name" | "category"
 
 type StoredCost = Pick<typeof menuCosts.$inferSelect, "menuItemId" | "amount" | "source">;
 
-export type KeptItem = { name: string; fields: ("category" | "price" | "cost")[] };
+type KeptItem = { name: string; fields: ("category" | "price" | "cost")[] };
 
 export type OnboardingResult =
   | { status: "demo_copy" }

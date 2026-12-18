@@ -98,7 +98,7 @@ export const sheetAppendArgs = z.object({
 
 export type SheetAppendArgs = z.infer<typeof sheetAppendArgs>;
 
-export type DayTotals = { date: string; revenue: number; itemsSold: number };
+type DayTotals = { date: string; revenue: number; itemsSold: number };
 
 export type PreparedAppend =
   | { status: "ok"; args: SheetAppendArgs; summary: string; skipped: string[] }
@@ -280,7 +280,7 @@ export type ImportRequest = {
   costSince: ReadonlyMap<string, string>;
 };
 
-export type ImportPreview = { date: string; menu: string; qty: number; total: string };
+type ImportPreview = { date: string; menu: string; qty: number; total: string };
 
 const PREVIEW_ROWS = 5;
 const LISTED_SKIPS = 3;

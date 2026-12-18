@@ -22,7 +22,7 @@ const fact = z.object({
   near: z.instanceof(RegExp),
 });
 
-export const CATEGORIES = [
+const CATEGORIES = [
   "numbers",
   "tool_choice",
   "write_confirm",

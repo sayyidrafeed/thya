@@ -10,7 +10,7 @@ import {
   type WriteCell,
 } from "./parse";
 
-export const MAX_SHEET_ATTEMPTS = 3;
+const MAX_SHEET_ATTEMPTS = 3;
 const RETRY_BASE_MS = 1_000;
 
 export type Sleep = (ms: number) => Promise<void>;
@@ -58,7 +58,7 @@ export async function withSheetRetry<T>(
   return result;
 }
 
-export type SheetConnection = {
+type SheetConnection = {
   spreadsheetId: string;
   sheetTitle: string;
   tab: SheetTab;

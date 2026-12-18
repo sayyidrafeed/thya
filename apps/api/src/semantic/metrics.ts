@@ -30,7 +30,7 @@ export type MetricId = Exclude<RequestedMetric, "profit">;
 export type SalesSummary = ReturnType<typeof summarizeSales>;
 
 // QRIS money in sits beside the sales totals, never inside them (G10, S9-AC8).
-export type MetricTotals = SalesSummary & { qrisIn: number };
+type MetricTotals = SalesSummary & { qrisIn: number };
 
 export type MetricResult =
   | {

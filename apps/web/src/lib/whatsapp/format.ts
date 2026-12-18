@@ -7,7 +7,7 @@ export type TextBlock =
 const boldPattern = /\*([^*\n]+)\*/g;
 const listMarker = /^\s*-\s+/;
 
-export function parseInline(line: string, lineId: string): InlineSegment[] {
+function parseInline(line: string, lineId: string): InlineSegment[] {
   const segments: InlineSegment[] = [];
   let cursor = 0;
 

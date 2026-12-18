@@ -30,7 +30,7 @@ const transactionSchema = z.object({
   description: z.string().nullable(),
 });
 
-export const extractionSchema = z.object({
+const extractionSchema = z.object({
   documentKind: z
     .enum(["payment_history", "settlement", "bank_statement", "not_transactions", "unreadable"])
     .describe(
@@ -83,7 +83,7 @@ const deliveryDaySchema = z.object({
     .describe("Jumlah pesanan tanggal itu; null kalau tidak tertulis"),
 });
 
-export const deliveryExtractionSchema = extractionSchema.extend({
+const deliveryExtractionSchema = extractionSchema.extend({
   documentKind: z
     .enum([...extractionSchema.shape.documentKind.options, "delivery_sales"])
     .describe(

@@ -52,7 +52,7 @@ function compile(gl: WebGL2RenderingContext, type: number, source: string) {
 }
 
 // Cover the canvas like background-size: cover, centred on the art box.
-export function coverTransform(width: number, height: number) {
+function coverTransform(width: number, height: number) {
   const scale = Math.max(width / artBox.width, height / artBox.height);
 
   return {

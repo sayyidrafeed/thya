@@ -5,7 +5,7 @@ import type { ExtractedRow, PaymentMethod } from "./extract";
 // S9 validation, dedupe and card text, all by code. Only money in that succeeded is imported;
 // everything else is named on the card so the owner sees what was left out and why.
 
-export const MAX_PAYMENT_AMOUNT = 50_000_000;
+const MAX_PAYMENT_AMOUNT = 50_000_000;
 export const MAX_PAYMENT_AGE_DAYS = 90;
 
 export type PaymentRow = {

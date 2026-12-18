@@ -19,16 +19,16 @@ import {
 // the net, else the owner's own rate. Online ingredient cost has no menu breakdown, so it is the
 // shop's own cost/revenue ratio in the same period, and every online profit is an estimate.
 
-export type ChannelId = "direct" | DeliveryChannel;
+type ChannelId = "direct" | DeliveryChannel;
 
-export const CHANNEL_LABELS: Record<ChannelId, string> = {
+const CHANNEL_LABELS: Record<ChannelId, string> = {
   direct: "Langsung di toko",
   ...DELIVERY_CHANNEL_NAMES,
 };
 
-export type CommissionFrom = "screenshot" | "owner_rate" | "mixed";
+type CommissionFrom = "screenshot" | "owner_rate" | "mixed";
 
-export type ChannelMissing = "commission" | "order_count" | "cost_ratio";
+type ChannelMissing = "commission" | "order_count" | "cost_ratio";
 
 export type ChannelLine =
   | {

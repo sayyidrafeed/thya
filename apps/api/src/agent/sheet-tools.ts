@@ -75,14 +75,14 @@ const columnWords = (what: string) =>
       `Nama atau huruf kolom ${what} persis seperti kata Kakak ("Pemasukan", "kolom C"); null = ditebak dari judul kolom`,
     );
 
-export const appendDailySalesInputSchema = z.object({
+const appendDailySalesInputSchema = z.object({
   ...periodFields,
   metric: z.enum(DAILY_METRICS).describe("revenue = omzet, items_sold = porsi terjual"),
   dateColumn: columnWords("tanggal"),
   valueColumn: columnWords("angka (omzet atau porsi)"),
 });
 
-export const importSalesInputSchema = z.object({
+const importSalesInputSchema = z.object({
   dateColumn: columnWords("tanggal"),
   menuColumn: columnWords("nama menu"),
   quantityColumn: columnWords("jumlah terjual"),

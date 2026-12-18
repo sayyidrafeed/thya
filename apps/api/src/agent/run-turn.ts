@@ -25,7 +25,7 @@ import {
 import { createSheetTools, SHEET_DRAFT_TOOL_NAMES, sheetAccessReply } from "./sheet-tools";
 import { createChartTool, type Attachment, type AttachmentPort } from "./chart-tool";
 
-export const MAX_STEPS = 5;
+const MAX_STEPS = 5;
 
 // Below the WhatsApp typing indicator's 25 s plus one regenerate; a stuck call never holds the turn.
 const TURN_TIMEOUT_MS = 40_000;
@@ -33,7 +33,7 @@ const TURN_TIMEOUT_MS = 40_000;
 // Decision Q7: rounds (steps that call the tool), not individual calls.
 const TOOL_ROUND_LIMITS = new Map<SalesToolName, number>([["queryMetric", 3]]);
 
-export type { Attachment, AttachmentPort } from "./chart-tool";
+export type { AttachmentPort } from "./chart-tool";
 
 export type TurnToolCall = {
   toolCallId: string;

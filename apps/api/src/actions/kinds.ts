@@ -7,7 +7,7 @@ import { sheetAppendArgs, sheetImportArgs } from "../modules/sheets";
 // What each draft kind freezes at draft time (decision Q1, engine-plan B3). The executor runs these
 // stored arguments, never new ones from the model, and parses them again at that boundary.
 
-export const salesRecordArgs = z.object({
+const salesRecordArgs = z.object({
   date: z.iso.date(),
   items: z
     .array(
@@ -23,7 +23,7 @@ export const salesRecordArgs = z.object({
 
 export const COST_SOURCES = ["owner", "recipe", "estimate"] as const;
 
-export const menuCostArgs = z.object({
+const menuCostArgs = z.object({
   menuItemId: z.string(),
   name: z.string(),
   amount: z.number().int().nonnegative(),
@@ -32,7 +32,7 @@ export const menuCostArgs = z.object({
   validFrom: z.iso.date(),
 });
 
-export const paymentsImportArgs = z.object({
+const paymentsImportArgs = z.object({
   imageSha256: z.string().regex(/^[0-9a-f]{64}$/),
   rows: z
     .array(
@@ -47,7 +47,7 @@ export const paymentsImportArgs = z.object({
     .min(1),
 });
 
-export const channelSalesImportArgs = z.object({
+const channelSalesImportArgs = z.object({
   channel: z.enum(DELIVERY_CHANNELS),
   imageSha256: z.string().regex(/^[0-9a-f]{64}$/),
   rows: z
@@ -63,13 +63,13 @@ export const channelSalesImportArgs = z.object({
     .min(1),
 });
 
-export const channelCommissionArgs = z.object({
+const channelCommissionArgs = z.object({
   channel: z.enum(DELIVERY_CHANNELS),
   rateBps: z.number().int().min(0).max(10_000),
   feePerOrder: z.number().int().nonnegative(),
 });
 
-export const scheduleCancelArgs = z.object({ scheduleId: z.string(), summary: z.string() });
+const scheduleCancelArgs = z.object({ scheduleId: z.string(), summary: z.string() });
 
 export type SalesRecordArgs = z.infer<typeof salesRecordArgs>;
 
@@ -93,8 +93,6 @@ export type DraftRequest =
     }
   | { kind: "sheet.append"; args: z.infer<typeof sheetAppendArgs>; summary: string }
   | { kind: "sheet.import"; args: z.infer<typeof sheetImportArgs>; summary: string };
-
-export type DraftKind = DraftRequest["kind"];
 
 // A stored row's kind and args, parsed again before anything runs.
 export const storedDraftSchema = z.discriminatedUnion("kind", [
@@ -145,4 +143,4 @@ export type DraftPort = {
   listSchedules?: () => Promise<ScheduleView[]>;
 };
 
-export type ScheduleView = { id: string; summary: string; nextRun: string; spec: ScheduleSpec };
+type ScheduleView = { id: string; summary: string; nextRun: string; spec: ScheduleSpec };

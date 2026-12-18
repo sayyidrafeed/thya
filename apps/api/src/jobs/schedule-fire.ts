@@ -39,7 +39,7 @@ export type ScheduleDeps = {
 const STALE_PENDING_MS = 5 * 60 * 1000;
 
 // S4-AC4: free-form only while the 24-hour window is surely open, with 10 minutes for the queue.
-export const WINDOW_MS = 23 * 60 * 60 * 1000 + 50 * 60 * 1000;
+const WINDOW_MS = 23 * 60 * 60 * 1000 + 50 * 60 * 1000;
 
 const RECAP_LATE_LIMIT_MS = 2 * 60 * 60 * 1000;
 const REMINDER_LATE_LIMIT_MS = 24 * 60 * 60 * 1000;

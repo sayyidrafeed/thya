@@ -11,7 +11,3 @@ export function newTraceId(): string {
 export function withTrace<T>(traceId: string, run: () => T): T {
   return current.run(traceId, run);
 }
-
-export function currentTraceId(): string | undefined {
-  return current.getStore();
-}

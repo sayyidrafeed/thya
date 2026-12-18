@@ -60,10 +60,10 @@ export type AgentTurnDeps = {
 };
 
 // Meta redelivers a webhook for up to 7 days; anything older than this is answered by code.
-export const STALE_AFTER_MS = 6 * 60 * 60 * 1000;
+const STALE_AFTER_MS = 6 * 60 * 60 * 1000;
 
 // Harness §7: Meta's typing indicator stops after 25 s, and a slow month ranking takes about 20.
-export const INTERIM_AFTER_MS = 15_000;
+const INTERIM_AFTER_MS = 15_000;
 
 // What the thread records for a screenshot: never its content (A8), only that it came.
 const IMAGE_NOTE = "[Pemilik mengirim gambar]";
@@ -83,7 +83,7 @@ const TAINTED_CHECK: DraftCheck = {
 };
 
 // Engine-plan A9: more than this many messages in a minute gets one throttle reply, no model turn.
-export const RATE_LIMIT = { messages: 10, windowMs: 60_000 };
+const RATE_LIMIT = { messages: 10, windowMs: 60_000 };
 
 export const REPLIES = {
   unregistered:
