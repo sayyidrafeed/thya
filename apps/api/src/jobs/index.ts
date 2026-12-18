@@ -10,11 +10,11 @@ import { fireDueSchedules, type ScheduleDeps } from "./schedule-fire";
 
 export const AGENT_TURN = "agent-turn";
 export const SCHEDULE_TICK = "schedule-tick";
-export const ATTACHMENTS_CLEANUP = "attachments-cleanup";
-export const COMPACTION = "compaction";
+const ATTACHMENTS_CLEANUP = "attachments-cleanup";
+const COMPACTION = "compaction";
 
 // Messages that arrive within this window are answered as one batch (decided 2026-10-25).
-export const BUFFER_SECONDS = 3;
+const BUFFER_SECONDS = 3;
 
 const AGENT_TURN_RETRIES = 3;
 

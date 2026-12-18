@@ -10,7 +10,7 @@ export type Term = {
   locale: "id" | "jv";
 };
 
-export const TERMS: Term[] = [
+const TERMS: Term[] = [
   { phrase: "omzet", concepts: ["revenue"], formal: true, locale: "id" },
   { phrase: "pendapatan", concepts: ["revenue"], formal: true, locale: "id" },
   { phrase: "penjualan", concepts: ["revenue"], formal: true, locale: "id" },
@@ -55,7 +55,7 @@ export const TERMS: Term[] = [
   { phrase: "potongan ojol", concepts: ["app_commission"], formal: false, locale: "id" },
 ];
 
-export function normalizeTerm(phrase: string): string {
+function normalizeTerm(phrase: string): string {
   return phrase.toLowerCase().replace(/\s+/g, " ").trim();
 }
 

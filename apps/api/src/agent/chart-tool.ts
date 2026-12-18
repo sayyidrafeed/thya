@@ -39,7 +39,7 @@ const CAPTION_NOTE =
 const NOTE_SECOND_CHART =
   "Satu grafik saja per pesan. Tawarkan grafik berikutnya di pesan selanjutnya.";
 
-export const showChartInputSchema = z.object({
+const showChartInputSchema = z.object({
   view: z
     .enum(["daily_revenue", "daily_items_sold", "top_menu"])
     .describe(

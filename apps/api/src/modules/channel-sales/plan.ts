@@ -11,7 +11,7 @@ import { resolveDate, type RawDeliveryDay } from "../payments-import";
 // Validation, dedupe and card text for a delivery app's sales screenshot, all by code (the S9
 // pattern). One row per app per WIB day; a day already stored is never counted twice.
 
-export const MAX_CHANNEL_DAY_SALES = 50_000_000;
+const MAX_CHANNEL_DAY_SALES = 50_000_000;
 export const MAX_CHANNEL_AGE_DAYS = 90;
 const MAX_ORDERS_PER_DAY = 5_000;
 const MAX_CARD_DAYS = 7;

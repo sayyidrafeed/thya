@@ -6,9 +6,7 @@ import type { ChannelSaleRow, StoredChannelSale } from "./plan";
 
 export {
   MAX_CHANNEL_AGE_DAYS,
-  MAX_CHANNEL_DAY_SALES,
   planChannelImport,
-  type ChannelImportPlan,
   type ChannelSaleRow,
   type StoredChannelSale,
 } from "./plan";

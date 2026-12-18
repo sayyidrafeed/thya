@@ -9,7 +9,7 @@ export type ConceptEvent = { concept: ConceptId; kind: "explained" | "confused" 
 
 export type ExposureLevel = "new" | "seen" | "familiar";
 
-export const EXPLANATION_LEVELS = ["none", "intro", "pitfall", "missing"] as const;
+const EXPLANATION_LEVELS = ["none", "intro", "pitfall", "missing"] as const;
 
 export type ExplanationLevel = (typeof EXPLANATION_LEVELS)[number];
 

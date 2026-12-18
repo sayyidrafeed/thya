@@ -18,7 +18,7 @@ const minute = z
 const rupiah = z.number().int().positive();
 
 // Why a visible row must stay out of `payments`. Each names what the extraction has to read.
-export const SKIP_REASONS = ["out", "failed", "pending", "not_qris", "too_old"] as const;
+const SKIP_REASONS = ["out", "failed", "pending", "not_qris", "too_old"] as const;
 
 type SkipReason = (typeof SKIP_REASONS)[number];
 

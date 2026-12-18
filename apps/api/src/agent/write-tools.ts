@@ -166,7 +166,7 @@ function resolveDay(day: "today" | "yesterday" | "custom", date: string | null, 
   return date;
 }
 
-export const recordSalesInputSchema = z.object({
+const recordSalesInputSchema = z.object({
   day: z
     .enum(["today", "yesterday", "custom"])
     .describe("today = hari ini/tadi, yesterday = kemarin, custom = pakai date"),
@@ -182,7 +182,7 @@ export const recordSalesInputSchema = z.object({
     .max(20),
 });
 
-export const setMenuCostInputSchema = z.object({
+const setMenuCostInputSchema = z.object({
   menuName: z.string(),
   method: z
     .enum(COST_SOURCES)

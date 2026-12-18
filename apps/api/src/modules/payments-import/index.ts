@@ -12,7 +12,6 @@ export {
   resolveDate,
   type ExtractedRow,
   type Extraction,
-  type PaymentMethod,
   type RawDeliveryDay,
 } from "./extract";
 
@@ -20,7 +19,6 @@ export {
   MAX_PAYMENT_AGE_DAYS,
   planPaymentsImport,
   type PaymentRow,
-  type PaymentsPlan,
   type StoredPayment,
 } from "./plan";
 

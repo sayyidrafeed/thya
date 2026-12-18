@@ -5,7 +5,7 @@ import { describeHeader, findColumnByName, parseSheetDate, type Cell } from "./p
 
 export const MAX_IMPORT_ROWS = 5_000;
 
-export type ImportRow = {
+type ImportRow = {
   sourceRow: number;
   date: string;
   itemId: string;
@@ -17,7 +17,7 @@ export type ImportRow = {
   priceDiffersFromMenu: boolean;
 };
 
-export type SkippedRow = { row: number; reason: string };
+type SkippedRow = { row: number; reason: string };
 
 export type ImportParseResult =
   | { status: "ok"; rows: ImportRow[]; skipped: SkippedRow[]; priceMismatchCount: number }

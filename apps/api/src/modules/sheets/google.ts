@@ -11,7 +11,7 @@ const SHEETS_API = "https://sheets.googleapis.com/v4/spreadsheets";
 const TOKEN_LIFETIME_S = 3600;
 const TOKEN_REFRESH_MARGIN_MS = 60_000;
 
-export const serviceAccountSchema = z.object({
+const serviceAccountSchema = z.object({
   client_email: z.email(),
   private_key: z.string().includes("PRIVATE KEY"),
 });
@@ -135,7 +135,7 @@ export type SheetsResult<T> =
 
 export type SheetTab = { id: number; title: string };
 
-export type SpreadsheetInfo = { title: string; tabs: SheetTab[] };
+type SpreadsheetInfo = { title: string; tabs: SheetTab[] };
 
 export type SheetsClient = {
   getSpreadsheet: (spreadsheetId: string) => Promise<SheetsResult<SpreadsheetInfo>>;
@@ -147,7 +147,7 @@ export type SheetsClient = {
   ) => Promise<SheetsResult<{ updatedRows: number }>>;
 };
 
-export function failureFor(status: number): SheetsFailure {
+function failureFor(status: number): SheetsFailure {
   if (status === 401 || status === 403) return "no_access";
 
   if (status === 404) return "not_found";

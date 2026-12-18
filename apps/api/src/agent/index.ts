@@ -1,13 +1,6 @@
-export { runTurn, MAX_STEPS } from "./run-turn";
+export { runTurn } from "./run-turn";
 
-export type {
-  Attachment,
-  AttachmentPort,
-  TurnDraft,
-  TurnInput,
-  TurnResult,
-  TurnToolCall,
-} from "./run-turn";
+export type { AttachmentPort, TurnDraft, TurnResult } from "./run-turn";
 
 export { promptFacts } from "./prompt";
 
@@ -25,5 +18,3 @@ export {
   summarySchema,
   type ConversationSummary,
 } from "./compaction";
-
-export type { TurnMemory } from "./prompt";
