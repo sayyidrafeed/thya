@@ -156,7 +156,7 @@ push ke main → CI (fmt, lint, typecheck, test)
 ```
 
 - Workflow: `.github/workflows/ci.yml` dan `.github/workflows/publish-images.yml`. Publish hanya berjalan setelah CI sukses pada push ke `main`; pull request tidak pernah sampai ke tahap publish.
-- Dockerfile: `apps/api/Dockerfile` (Bun 1.4.5, user non-root `bun`, `HEALTHCHECK` ke `/health`) dan `apps/web/Dockerfile` (static export → nginx). Keduanya di-build dari root repo.
+- Dockerfile: `apps/api/Dockerfile` (Bun 1.5.0, user non-root `bun`, `HEALTHCHECK` ke `/health`) dan `apps/web/Dockerfile` (static export → nginx). Keduanya di-build dari root repo.
 - Pengaturan repo GitHub (Settings → Secrets and variables → Actions):
 
 | Nama | Jenis | Isi |
